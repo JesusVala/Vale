@@ -29,12 +29,10 @@ const swallowClick = e => { if (moved) { e.stopPropagation(); e.preventDefault()
 
 export default function App() {
   const [view, setView] = useState("index");
-  const [filter, setFilter] = useState("All");
   const [target, setTarget] = useState(null);
 
-  // go(view, sectionId?, photoFilter?)
-  const go = (v, id = null, f) => {
-    if (f) setFilter(f);
+  // go(view, sectionId?)
+  const go = (v, id = null) => {
     setView(v);
     setTarget(id);
   };
@@ -64,7 +62,7 @@ export default function App() {
       <Splash />
       <Sidebar view={view} go={go} />
       <main className="canvas" key={view}>
-        {view === "index" ? <Index go={go} /> : <Photos filter={filter} setFilter={setFilter} />}
+        {view === "index" ? <Index go={go} /> : <Photos />}
       </main>
     </>
   );
