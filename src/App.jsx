@@ -29,12 +29,10 @@ const swallowClick = e => { if (moved) { e.stopPropagation(); e.preventDefault()
 
 export default function App() {
   const [view, setView] = useState("index");
-  const [filter, setFilter] = useState("All");
   const [target, setTarget] = useState(null);
 
-  // go(view, sectionId?, photoFilter?)
-  const go = (v, id = null, f) => {
-    if (f) setFilter(f);
+  // go(view, sectionId?)
+  const go = (v, id = null) => {
     setView(v);
     setTarget(id);
   };
@@ -50,12 +48,21 @@ export default function App() {
     el ? el.scrollIntoView() : scrollTo(0, 0);
   }, [view, target]);
 
+  // Scroll-reveal: fade/rise each .reveal once as it enters the viewport.
+  useEffect(() => {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".reveal").forEach(n => io.observe(n));
+    return () => io.disconnect();
+  }, [view]);
+
   return (
     <>
       <Splash />
       <Sidebar view={view} go={go} />
-      <main className="canvas">
-        {view === "index" ? <Index go={go} /> : <Photos filter={filter} setFilter={setFilter} />}
+      <main className="canvas" key={view}>
+        {view === "index" ? <Index go={go} /> : <Photos />}
       </main>
     </>
   );

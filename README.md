@@ -16,7 +16,7 @@ These rules are reverse-engineered from the code (`src/style.css` and the compon
 
 - **Metaphor: a studio wall.** The page is a graph-paper desk where paper objects (sheets, polaroids, sticky notes, tape, pins) sit and can be moved around. Every visual decision should support "handmade, warm, a little playful, but still a professional CV".
 - **Two modes of content:**
-  - *Index* (`Index.jsx`): an ordered read: statement, resume, works, contact.
+  - *Index* (`Index.jsx`): an ordered read: statement, resume, certifications button, contact.
   - *Photo archive* (`Photos.jsx`): a playful pinboard to explore.
 - **Voice:** first person, short, gentle, concrete ("A practice of keeping.", "Book a project."). No corporate language. Headings end with a period.
 
@@ -30,7 +30,7 @@ All colours are CSS variables on `:root`. Never hard-code a new hex in a compone
 | `--chalk` | `#FCFBF9` | Paper. Sheets, sidebar, polaroids, buttons, lightbox. Also text on dark. |
 | `--ink` | `#232129` | All body text, borders, active states, focus ring. |
 | `--coral` | `#F58A73` | Hover feedback, tape. |
-| `--terra` | `#C7563E` | Accent. Eyebrow labels, section subheads, arrows, primary button, pins. |
+| `--terra` | `#B84A33` | Accent. Eyebrow labels, section subheads, arrows, primary button, pins. |
 | `--butter` | `#F7E8A4` | Sticky notes. |
 | `--blush` | `#F9EBF0` | Alternate sticky notes, image placeholder. |
 | `--line` | `ink @ 12%` | Hairline dividers. |
@@ -67,7 +67,7 @@ Rules:
 - **Sections are sheets.** Each index section is a chalk `.page` card: 4px radius, soft shadow, `56px` bottom margin, padding `56px` vertical and `clamp(24px, 5vw, 64px)` horizontal.
 - **Hero** fills the viewport (`min-height: 100vh`), content vertically centred, with the headline stacked and offset (second line indented `.9em`, pulled up `-.08em`) to feel collaged.
 - **CV rows:** a two-column grid (110px date | content) separated by hairlines. Titles/skills use the pill tag style.
-- **Photo board:** `repeat(auto-fill, minmax(230px, 1fr))`, gaps `44px 32px`, items tilted ±5°.
+- **Photo board:** fixed 240px columns (`repeat(auto-fill, 240px)`) centred in the page with `justify-content: center`, so photos stay centred at any width. Gaps `44px 32px`, items tilted ±5°. Images use `object-fit: cover; object-position: center`, and the sidebar avatar and lightbox (image and caption) are centred.
 - **Spacing scale (in practice):** 2 / 4 / 8 / 12 / 16 / 20 / 24 / 28 / 32 / 40 / 56 px. Stay on this scale.
 
 ## 5. Shape language
@@ -86,7 +86,7 @@ Rules:
 - Avatar, name, typed tagline (about 1s), then fade (0.4s). A **Skip** button is always present and there is a 2.5s hard fallback. Never block the user on it.
 
 **Sidebar (desktop) / top bar (≤820px)**
-- Avatar (links home) → bio → main nav → secondary links pinned to the bottom (Instagram, TikTok, Newsletter, CV PDF).
+- Avatar (links home) → bio → main nav → secondary links pinned to the bottom (LinkedIn, CV PDF).
 - Nav items: 44px tall, ↗ arrow in terra, hover coral, current page = ink pill with chalk text and `aria-current="page"`.
 - Section shortcuts (Works, Exhibitions, Book a project) don't get the "current" style; only real views do.
 
@@ -94,9 +94,9 @@ Rules:
 
 **Button (`.btn`)**: pill, terra fill, chalk text, 600 weight. Hover turns ink and lifts 2px.
 
-**Filter bar**: mono pills, 44px tall. Active = `aria-pressed="true"` (ink fill). The "Reset layout" button is dashed and pushed right, so it reads as secondary.
+**Board toolbar**: one dashed mono pill, "Restablecer" (resets dragged items). There are no filters or categories: every certificate is always visible together.
 
-**Works list**: three columns (roman numeral | serif title | mono category ↗) with ink rules between rows. On hover the row slides 12px right and turns terra.
+**Certificaciones section (03)**: intro paragraph and a single `.btn` "Certificaciones" that opens the photo page.
 
 **Sticky notes (`.stick`, `.note`)**: butter or blush, Caveat, slight rotation. Used for asides and personality ("psst: the good light is only 3–5pm"), never for essential information.
 
@@ -112,8 +112,14 @@ Rules:
   - Cursor: `grab` / `grabbing`, dragged item rises (`z-index: 5`).
   - A visible hint (`+ Drag to move`) on the hero and a **Reset layout** on the board. Playful interactions must be discoverable and reversible.
 - **Navigation** is state-based (no URL changes). Switching view or section scrolls to the target or top.
-- **Durations:** 0.15s for press/hover feedback, 0.2 to 0.3s for movement and shadows, 0.4s for fades. Easing is the default `ease`.
-- **Feedback pattern:** hover = lift (`translateY(-2px)`) or colour; active = `scale(.97)`; cards = shadow.
+- **Easing:** `--ease-out: cubic-bezier(.23,1,.32,1)` for everything that enters or responds; never `ease-in`. Colour-only changes use plain `ease`.
+- **Durations:** 0.16s press/hover feedback, 0.2 to 0.3s movement and shadows, 0.45 to 0.6s entrances and scroll reveals (decorative, never blocking).
+- **Feedback pattern:** hover = lift (`translateY(-2px)`) or colour; every pressable thing has `:active { transform: scale(.97) }`; cards = shadow.
+- **Hover only on real pointers:** hover styles live in `@media (hover:hover) and (pointer:fine)`.
+- **Entrances:** `.enter` (hero, page title) rises in with 90 to 200ms offsets and waits until the splash is gone (`html.seen`). `.reveal` sections fade/rise once when scrolled into view. Photo board items pop in staggered (45ms, capped at 10). Switching view fades the page in. The lightbox fades and scales from 0.96 (never from 0).
+- **Animate with `translate`/`scale`/`opacity` properties, not `transform`,** for entrances and drag lift: `transform` belongs to the drag system (`--x`, `--y`, `--r`). Entrance keyframes use `animation-fill-mode: backwards` so they never override later states.
+- **Drag lift:** a dragged item scales to 1.04 with a deeper shadow.
+- Don't animate layout properties (`padding`, `width`, `height`); slide with `translate`.
 - **Reduced motion:** `prefers-reduced-motion` removes all transitions and animations, uses instant scroll, and the splash skips typing. Keep this working for any new motion.
 
 ## 8. Responsive behaviour (breakpoint 820px)
@@ -136,20 +142,52 @@ Rules:
 
 ## 10. Content rules
 
-- Section numbering (01 to 04) in mono eyebrows; order is fixed: Statement → Resume → Works → Contact.
-- Dates in the CV use mono, ranges with an em dash (`2022 — now`).
-- Works are named as "chapters" with Roman numerals. Photo categories are fixed: *Finished Works*, *Studio Process*, *Exhibitions* (plus *All*).
-- One main action per section: View work (hero), Write to Vale (contact).
-- Placeholder content to replace before sending the page out: photos (picsum.photos), email (`hello@vale.example`), social and CV links (`#`), avatar (`public/avantar.jpeg`, filename typo included).
+- **Language: everything visible is in Spanish** (the page is a Spanish-language resume; `<html lang="es">`). The hero title and sticky notes are in Spanish too (`HERO` in `content.js`).
+- **Profile:** newly graduated psychologist with an educational orientation (children and adolescents, inclusion). Voice stays first person, short and warm.
+- Section numbering in mono eyebrows; order is fixed: 01 Acerca de mí → 02 Currículum → 03 Certificaciones → 04 Contacto.
+- Menu order: Intro, Certificaciones (photo page), Experiencia (02), Certificaciones (03 section), Contacto. **On phones (≤820px) the menu shows only Intro and Certificaciones**; the rest are desktop-only (`desk-only`, flag in `Sidebar.jsx`).
+- The "Experiencia formativa" CV block has blank dates on purpose (the column stays, empty; hidden on phones).
+- The hero has one call to action: **INTRO** (scrolls to 01).
+- Dates in the CV use mono, ranges with an em dash (`Sep — Nov 2025`).
+- Certificates have no categories: all live together on one page. Each has a document kind (Curso, Constancia, Taller…) shown in the lightbox.
+- Placeholders to replace: certificate titles/kinds and photos (picsum.photos), CV PDF (`public/cv.pdf` doesn't exist yet), avatar (`public/avantar.jpeg`).
+
+## Cómo editar el contenido
+
+Almost all text lives in **`src/content.js`**; you rarely need to touch the components.
+
+| To change… | Edit in `content.js` |
+|---|---|
+| Hero title and sticky notes | `HERO` |
+| "Acerca de mí" text | `ABOUT` (`lead` is the big sentence, `cols` the two paragraphs) |
+| CV blocks and rows | `CV` (each row is `[fecha, título, descripción]`; add or remove blocks and rows freely) |
+| Tags at the end of the CV | `SKILLS` (title in `SKILLS_TITLE`) |
+| Certification intro text | `CERTS_INTRO` |
+| Add a certificate | Add one object to `PHOTOS` |
+| Sticky notes on the board | `NOTES` |
+| Sidebar footer links (LinkedIn, CV PDF) | `LINKS_MORE`. Put the CV at `public/cv.pdf`. |
+| Contact section (button goes to LinkedIn) | `CONTACT` |
+
+**Add a certificate:**
+
+1. Put the image in `public/certificaciones/` (e.g. `curso-inclusion.jpg`).
+2. Add to `PHOTOS`:
+   ```js
+   { title: "Nombre del curso", kind: "Constancia", detail: "Institución · 2026", img: "/certificaciones/curso-inclusion.jpg" },
+   ```
+   Without `img` the item shows a placeholder photo (`seed`).
+3. Keep images around 600×750 (4:5); they are cropped with `object-fit: cover`.
+
+Menu labels are in `src/Sidebar.jsx` (`LINKS`), the splash tagline in `src/Splash.jsx`, and the hero in `src/Index.jsx`.
 
 ## 11. Known gaps (UX review)
 
 Things that break the rules above or are worth fixing:
 
-1. **Contrast needs checking:** terracotta text (`--terra`) at 12 to 14px on chalk, and the `hint` text on periwinkle, are likely under WCAG AA (4.5:1) for small text. Test and darken the terra for text if needed.
+1. ~~**Contrast:**~~ Fixed. The old terracotta `#C7563E` was 4.2:1 on chalk, below AA for small text. `#B84A33` is about 5:1. The ink hint text on periwinkle was already fine (about 6:1).
 2. **Nav links use `href="#"`** with JS navigation: no shareable URLs, no browser back button, and the links don't work without JS. Consider hash or real routes.
-3. **Dragging has no keyboard equivalent.** It is decorative, but the lightbox trigger (a `div` with `onClick`) is not keyboard-focusable. Make it a `<button>`.
-4. **Hidden filters:** hiding items with `hidden` is fine, but there's no "no results" state or count if categories change.
+3. **Dragging has no keyboard equivalent.** It is decorative. The lightbox trigger is now a real `<button>`, so photos open from the keyboard.
+4. ~~**Hidden filters**~~ Removed: the photo page no longer has filters.
 5. **Mobile top bar hides the bio and social links**, so the CV PDF and Instagram aren't reachable on phones. Surface them in the contact section.
 6. **Fonts load from Google** with `display=swap`: expect a flash of fallback type. Self-host or preload the display faces.
 7. **Dependence on external placeholder photos** (picsum) means layout and alt text will change once real work is added: re-test the 4:5 crop with real artwork.

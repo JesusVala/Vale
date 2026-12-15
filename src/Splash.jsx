@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-const FULL = "painter · printmaker · collector of small things";
+const FULL = "psicóloga · enfoque educativo · niñez y adolescencia";
 
-// Types the tagline in ~1s then fades. Once per session; Skip + 2.5s fallback so nobody gets stuck.
+// Types the tagline in ~1s then fades. Once per session; Omitir + 2.5s fallback so nobody gets stuck.
 export default function Splash() {
   const [text, setText] = useState(FULL.slice(0, 3));
   const [out, setOut] = useState(false);
@@ -10,6 +10,7 @@ export default function Splash() {
 
   const hide = () => {
     sessionStorage.setItem("seen", "1");
+    document.documentElement.classList.add("seen"); // releases the hero entrance
     setText(FULL);
     setOut(true);
     setTimeout(() => setGone(true), 450);
@@ -34,11 +35,11 @@ export default function Splash() {
 
   if (gone) return null;
   return (
-    <div className={"splash" + (out ? " out" : "")} role="status" aria-label="Loading">
+    <div className={"splash" + (out ? " out" : "")} role="status" aria-label="Cargando">
       <img src="/avantar.jpeg" alt="" />
-      <h1>Vale Ortega</h1>
+      <h1>Vale Ponce</h1>
       <p className="type">{text}</p>
-      <button type="button" onClick={hide}>Skip ↗</button>
+      <button type="button" onClick={hide}>Omitir ↗</button>
     </div>
   );
 }
