@@ -10,6 +10,7 @@ export default function Splash() {
 
   const hide = () => {
     sessionStorage.setItem("seen", "1");
+    document.documentElement.classList.add("seen"); // releases the hero entrance
     setText(FULL);
     setOut(true);
     setTimeout(() => setGone(true), 450);

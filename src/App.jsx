@@ -50,11 +50,20 @@ export default function App() {
     el ? el.scrollIntoView() : scrollTo(0, 0);
   }, [view, target]);
 
+  // Scroll-reveal: fade/rise each .reveal once as it enters the viewport.
+  useEffect(() => {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".reveal").forEach(n => io.observe(n));
+    return () => io.disconnect();
+  }, [view]);
+
   return (
     <>
       <Splash />
       <Sidebar view={view} go={go} />
-      <main className="canvas">
+      <main className="canvas" key={view}>
         {view === "index" ? <Index go={go} /> : <Photos filter={filter} setFilter={setFilter} />}
       </main>
     </>

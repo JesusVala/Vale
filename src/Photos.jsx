@@ -32,7 +32,7 @@ export default function Photos({ filter, setFilter }) {
 
   return (
     <div className="wrap">
-      <header className="top">
+      <header className="top enter">
         <p className="mono">Photo archive</p>
         <h1>The pinboard.</h1>
         <div className="bar" role="group" aria-label="Filter photos">
@@ -44,14 +44,14 @@ export default function Photos({ filter, setFilter }) {
         {items.map((it, k) => {
           const hidden = filter !== "All" && it.c !== filter;
           return it.photo ? (
-            <figure key={k} hidden={hidden} data-drag className={"polaroid" + (it.i % 3 ? "" : " tape")} style={{ "--r": it.r + "deg" }}>
-              <div className="ph-wrap" onClick={() => show(it.i)}>
-                <img className="ph" loading="lazy" src={`https://picsum.photos/seed/${it.s}/600/750`} alt={it.t} />
-              </div>
+            <figure key={k} hidden={hidden} data-drag className={"polaroid" + (it.i % 3 ? "" : " tape")} style={{ "--r": it.r + "deg", "--i": k }}>
+              <button type="button" className="ph-wrap" aria-label={`Open ${it.t}`} onClick={() => show(it.i)}>
+                <img className="ph" loading="lazy" src={`https://picsum.photos/seed/${it.s}/600/750`} alt="" />
+              </button>
               <figcaption>{it.t}</figcaption>
             </figure>
           ) : (
-            <p key={k} hidden={hidden} data-drag className={"note" + (it.blush ? " blush" : "")} style={{ "--r": it.r + "deg" }}>{it.t}</p>
+            <p key={k} hidden={hidden} data-drag className={"note" + (it.blush ? " blush" : "")} style={{ "--r": it.r + "deg", "--i": k }}>{it.t}</p>
           );
         })}
       </div>

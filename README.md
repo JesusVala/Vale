@@ -30,7 +30,7 @@ All colours are CSS variables on `:root`. Never hard-code a new hex in a compone
 | `--chalk` | `#FCFBF9` | Paper. Sheets, sidebar, polaroids, buttons, lightbox. Also text on dark. |
 | `--ink` | `#232129` | All body text, borders, active states, focus ring. |
 | `--coral` | `#F58A73` | Hover feedback, tape. |
-| `--terra` | `#C7563E` | Accent. Eyebrow labels, section subheads, arrows, primary button, pins. |
+| `--terra` | `#B84A33` | Accent. Eyebrow labels, section subheads, arrows, primary button, pins. |
 | `--butter` | `#F7E8A4` | Sticky notes. |
 | `--blush` | `#F9EBF0` | Alternate sticky notes, image placeholder. |
 | `--line` | `ink @ 12%` | Hairline dividers. |
@@ -67,7 +67,7 @@ Rules:
 - **Sections are sheets.** Each index section is a chalk `.page` card: 4px radius, soft shadow, `56px` bottom margin, padding `56px` vertical and `clamp(24px, 5vw, 64px)` horizontal.
 - **Hero** fills the viewport (`min-height: 100vh`), content vertically centred, with the headline stacked and offset (second line indented `.9em`, pulled up `-.08em`) to feel collaged.
 - **CV rows:** a two-column grid (110px date | content) separated by hairlines. Titles/skills use the pill tag style.
-- **Photo board:** `repeat(auto-fill, minmax(230px, 1fr))`, gaps `44px 32px`, items tilted ±5°.
+- **Photo board:** fixed 240px columns (`repeat(auto-fill, 240px)`) centred in the page with `justify-content: center`, so photos stay centred at any width and when filtered. Gaps `44px 32px`, items tilted ±5°. Images use `object-fit: cover; object-position: center`, and the sidebar avatar and lightbox (image and caption) are centred.
 - **Spacing scale (in practice):** 2 / 4 / 8 / 12 / 16 / 20 / 24 / 28 / 32 / 40 / 56 px. Stay on this scale.
 
 ## 5. Shape language
@@ -112,8 +112,14 @@ Rules:
   - Cursor: `grab` / `grabbing`, dragged item rises (`z-index: 5`).
   - A visible hint (`+ Drag to move`) on the hero and a **Reset layout** on the board. Playful interactions must be discoverable and reversible.
 - **Navigation** is state-based (no URL changes). Switching view or section scrolls to the target or top.
-- **Durations:** 0.15s for press/hover feedback, 0.2 to 0.3s for movement and shadows, 0.4s for fades. Easing is the default `ease`.
-- **Feedback pattern:** hover = lift (`translateY(-2px)`) or colour; active = `scale(.97)`; cards = shadow.
+- **Easing:** `--ease-out: cubic-bezier(.23,1,.32,1)` for everything that enters or responds; never `ease-in`. Colour-only changes use plain `ease`.
+- **Durations:** 0.16s press/hover feedback, 0.2 to 0.3s movement and shadows, 0.45 to 0.6s entrances and scroll reveals (decorative, never blocking).
+- **Feedback pattern:** hover = lift (`translateY(-2px)`) or colour; every pressable thing has `:active { transform: scale(.97) }`; cards = shadow.
+- **Hover only on real pointers:** hover styles live in `@media (hover:hover) and (pointer:fine)`.
+- **Entrances:** `.enter` (hero, page title) rises in with 90 to 200ms offsets and waits until the splash is gone (`html.seen`). `.reveal` sections fade/rise once when scrolled into view. Photo board items pop in staggered (45ms, capped at 10). Switching view fades the page in. The lightbox fades and scales from 0.96 (never from 0).
+- **Animate with `translate`/`scale`/`opacity` properties, not `transform`,** for entrances and drag lift: `transform` belongs to the drag system (`--x`, `--y`, `--r`). Entrance keyframes use `animation-fill-mode: backwards` so they never override later states.
+- **Drag lift:** a dragged item scales to 1.04 with a deeper shadow.
+- Don't animate layout properties (`padding`, `width`, `height`); the works rows slide with `translate`.
 - **Reduced motion:** `prefers-reduced-motion` removes all transitions and animations, uses instant scroll, and the splash skips typing. Keep this working for any new motion.
 
 ## 8. Responsive behaviour (breakpoint 820px)
@@ -146,9 +152,9 @@ Rules:
 
 Things that break the rules above or are worth fixing:
 
-1. **Contrast needs checking:** terracotta text (`--terra`) at 12 to 14px on chalk, and the `hint` text on periwinkle, are likely under WCAG AA (4.5:1) for small text. Test and darken the terra for text if needed.
+1. ~~**Contrast:**~~ Fixed. The old terracotta `#C7563E` was 4.2:1 on chalk, below AA for small text. `#B84A33` is about 5:1. The ink hint text on periwinkle was already fine (about 6:1).
 2. **Nav links use `href="#"`** with JS navigation: no shareable URLs, no browser back button, and the links don't work without JS. Consider hash or real routes.
-3. **Dragging has no keyboard equivalent.** It is decorative, but the lightbox trigger (a `div` with `onClick`) is not keyboard-focusable. Make it a `<button>`.
+3. **Dragging has no keyboard equivalent.** It is decorative. The lightbox trigger is now a real `<button>`, so photos open from the keyboard.
 4. **Hidden filters:** hiding items with `hidden` is fine, but there's no "no results" state or count if categories change.
 5. **Mobile top bar hides the bio and social links**, so the CV PDF and Instagram aren't reachable on phones. Surface them in the contact section.
 6. **Fonts load from Google** with `display=swap`: expect a flash of fallback type. Self-host or preload the display faces.
