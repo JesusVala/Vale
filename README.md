@@ -3,9 +3,9 @@
 Vale resume for job hunt. A single-page portfolio and CV for a painter and printmaker (React 19 + Vite).
 
 ```
-pnpm install
-pnpm dev      # local
-pnpm build    # production build to dist/
+deno install
+deno task dev      # local
+deno task build    # production build to dist/
 ```
 
 # Design rules

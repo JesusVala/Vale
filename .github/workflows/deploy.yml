@@ -25,22 +25,22 @@ jobs:
       - name: Build site
         run: deno task build
         
-      - name: List files in client/dist
-        run: ls -R client/dist
+      - name: List files in dist
+        run: ls -R dist
 
       - name: Add .nojekyll file
-        run: touch client/dist/.nojekyll
+        run: touch dist/.nojekyll
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: List again befor upload files in client/dist
-        run: ls -R client/dist
+      - name: List again befor upload files in dist
+        run: ls -R dist
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./client/dist/
+          path: ./dist/
           name: my-custom-artifact
           overwrite: true
           if-no-files-found: error
